@@ -36,6 +36,8 @@ export interface Player {
   positions: Position[];
   photoDataUrl?: string;
   notes?: string;
+  /** Free-text note per situation, written on Match Prep. Missing key = no note. */
+  situationNotes?: Partial<Record<Situation, string>>;
   createdAt: number;
 }
 

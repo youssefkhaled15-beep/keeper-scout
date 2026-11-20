@@ -41,7 +41,10 @@ function isPlayer(v: unknown): v is Player {
     (v.number === undefined || isNum(v.number)) &&
     Array.isArray(v.positions) && v.positions.every((p) => oneOf(POSITIONS, p)) &&
     (v.photoDataUrl === undefined || (isStr(v.photoDataUrl) && v.photoDataUrl.startsWith('data:image/'))) &&
-    optStr(v.notes)
+    optStr(v.notes) &&
+    (v.situationNotes === undefined ||
+      (isRec(v.situationNotes) &&
+        Object.entries(v.situationNotes).every(([k, n]) => oneOf(SITUATIONS, k) && isStr(n))))
   );
 }
 function isMatch(v: unknown): v is Match {

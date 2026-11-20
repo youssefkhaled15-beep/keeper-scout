@@ -74,6 +74,7 @@ export type Position = 'LW' | 'LB' | 'CB' | 'RB' | 'RW' | 'P';
 export interface Team   { id: string; name: string; createdAt: number; }
 export interface Player { id: string; teamId: string; name: string; number?: number;
                           positions: Position[]; photoDataUrl?: string; notes?: string;
+                          situationNotes?: Partial<Record<Situation, string>>; // Match Prep notes
                           createdAt: number; }
 export interface Match  { id: string; name: string; date: string /* YYYY-MM-DD */;
                           createdAt: number; }

@@ -18,12 +18,18 @@ export function countShots(shots: readonly Shot[]): Counts {
   return { total: shots.length, goals, saves: shots.length - goals };
 }
 
-/** Non-zero situations, in canonical order. */
-export function situationBreakdown(shots: readonly Shot[]): { situation: Situation; count: number }[] {
-  return SITUATIONS.map((situation) => ({
-    situation,
-    count: shots.filter((s) => s.situation === situation).length,
-  })).filter((r) => r.count > 0);
+export interface SituationRow {
+  situation: Situation;
+  goals: number;
+  saves: number;
+}
+
+/** Goals/saves per situation, canonical order, for every situation in `include` or with shots. */
+export function situationOutcomes(shots: readonly Shot[], include: ReadonlySet<Situation> = new Set()): SituationRow[] {
+  return SITUATIONS.map((situation) => {
+    const c = countShots(shots.filter((s) => s.situation === situation));
+    return { situation, goals: c.goals, saves: c.saves };
+  }).filter((r) => r.goals + r.saves > 0 || include.has(r.situation));
 }
 
 export function newestFirst(shots: readonly Shot[]): Shot[] {

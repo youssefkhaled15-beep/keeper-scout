@@ -5,7 +5,14 @@ import { useStore } from '../store/useStore.ts';
 export const AUTOSAVE_MS = 300;
 
 /** Player notes with 300ms debounced autosave. No save button. */
-export default function NotesField({ playerId, initial }: { playerId: string; initial: string }) {
+interface Props {
+  playerId: string;
+  initial: string;
+  label?: string;
+  rows?: number;
+}
+
+export default function NotesField({ playerId, initial, label = 'Notes', rows = 4 }: Props) {
   const updatePlayer = useStore((s) => s.updatePlayer);
   const [value, setValue] = useState(initial);
   const [status, setStatus] = useState<'idle' | 'typing' | 'saved'>('idle');
@@ -18,14 +25,14 @@ export default function NotesField({ playerId, initial }: { playerId: string; in
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between">
-        <label htmlFor="player-notes" className="text-sm font-semibold">Notes</label>
+        <label htmlFor={`player-notes-${playerId}`} className="text-sm font-semibold">{label}</label>
         <span className="text-xs text-neutral-400" aria-live="polite">
           {status === 'typing' ? 'Saving…' : status === 'saved' ? 'Saved ✓' : ''}
         </span>
       </div>
       <textarea
-        id="player-notes"
-        rows={4}
+        id={`player-notes-${playerId}`}
+        rows={rows}
         value={value}
         placeholder="e.g. Fastbreak: likes top corners. 7m: waits for keeper to move."
         onChange={(e) => {

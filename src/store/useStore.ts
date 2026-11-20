@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppData, Match, Player, Shot, Team } from '../types.ts';
+import type { AppData, Match, Player, Shot, Situation, Team } from '../types.ts';
 import { EMPTY_DATA, SCHEMA_VERSION } from '../types.ts';
 import { newId } from '../lib/ids.ts';
-import { pickData, removeMatchIfEmpty, removePlayerCascade, restoreShot } from '../lib/dataOps.ts';
+import { pickData, removeMatchIfEmpty, removePlayerCascade, restoreShot, withSituationNote } from '../lib/dataOps.ts';
 import { safeLocalStorage } from '../lib/persistStorage.ts';
 
 export const STORAGE_KEY = 'keeper-scout';
@@ -20,6 +20,7 @@ interface Actions {
   addPlayer: (input: PlayerInput) => Player;
   updatePlayer: (id: string, patch: PlayerPatch) => void;
   deletePlayer: (id: string) => void;
+  setSituationNote: (playerId: string, situation: Situation, text: string) => void;
   addMatch: (input: MatchInput) => Match;
   updateMatch: (id: string, patch: Partial<MatchInput>) => void;
   /** Returns false when the match still has shots. */
@@ -58,6 +59,8 @@ export const useStore = create<StoreState>()(
       updatePlayer: (id, patch) =>
         set((s) => ({ players: s.players.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
       deletePlayer: (id) => set((s) => removePlayerCascade(pickData(s), id)),
+      setSituationNote: (playerId, situation, text) =>
+        set((s) => ({ players: s.players.map((p) => (p.id === playerId ? withSituationNote(p, situation, text) : p)) })),
 
       addMatch: (input) => {
         const match: Match = { ...input, name: input.name.trim(), id: newId(), createdAt: Date.now() };

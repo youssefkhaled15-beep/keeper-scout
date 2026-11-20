@@ -1,13 +1,14 @@
 import { Link } from 'react-router';
 import type { Player, Shot } from '../types.ts';
-import { countShots, situationBreakdown } from '../lib/stats.ts';
+import { countShots } from '../lib/stats.ts';
 import Counters from './Counters.tsx';
 import GoalChart from './GoalChart.tsx';
+import NotesField from './NotesField.tsx';
+import SituationTable from './SituationTable.tsx';
 import { card } from './ui.ts';
 
-/** Match Prep card: mini chart, counters, notes and situation breakdown. */
+/** Match Prep card: mini chart, counters, per-situation goals/saves + notes, general notes. */
 export default function PlayerCard({ player, shots }: { player: Player; shots: readonly Shot[] }) {
-  const breakdown = situationBreakdown(shots);
   return (
     <article className={`${card} space-y-3 p-4`}>
       <Link to={`/players/${player.id}`} className="flex items-center gap-3">
@@ -28,10 +29,8 @@ export default function PlayerCard({ player, shots }: { player: Player; shots: r
       </Link>
       <GoalChart shots={shots} size="mini" label={player.name} />
       <Counters counts={countShots(shots)} compact />
-      {breakdown.length > 0 && (
-        <p className="text-xs text-neutral-600">{breakdown.map((b) => `${b.situation} ${b.count}`).join(' · ')}</p>
-      )}
-      {player.notes && <p className="text-sm whitespace-pre-wrap text-neutral-800">{player.notes}</p>}
+      <SituationTable player={player} shots={shots} />
+      <NotesField key={player.id} playerId={player.id} initial={player.notes ?? ''} label="General notes" rows={3} />
     </article>
   );
 }

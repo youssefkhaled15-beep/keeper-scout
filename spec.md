@@ -23,6 +23,7 @@
 | Q16 | Tailwind v4, React 18 pinned. |
 | Q17, Q18 | **No print format.** Match Prep is screen-only (no Print button, no print.css). See plan.md open question P2. |
 | Situations (2026-11-20, later) | **Added `6m`** (after Breakthrough). 10 situations in total. |
+| Match Prep notes (2026-11-20, later) | Each prep card shows **goals/saves per situation** with a **free-text note per situation** (new optional `Player.situationNotes`), plus the player's **general notes**, editable on the card. All autosave after 300ms. |
 | Q19 | Yes: Team Detail has the same situation chips. |
 | Q20–Q24 | Defaults OK. |
 
