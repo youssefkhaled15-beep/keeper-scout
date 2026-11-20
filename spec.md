@@ -202,7 +202,7 @@ situation chips as Player Detail.**
   bad files with a message. It replaces all data and never merges.
 - **Q23:** App icon is a simple goal-frame + yellow-dot mark that I make
   myself (no external assets).
-- **Q24:** Project lives at `~/keeper-scout`, local git only, no remote.
+- **Q24:** Project lives at `~/Desktop/Handball GK app/keeper-scout`, local git only, no remote (moved 2026-11-20 at user request).
 
 ---
 
