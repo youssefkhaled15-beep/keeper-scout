@@ -27,7 +27,8 @@ export default function PlayerDetail() {
   return (
     <>
       <PageHeader title={player.name} back />
-      <div className={`${page} space-y-5`}>
+      {/* extra bottom space so the FAB never covers the last shot row */}
+      <div className={`${page} space-y-5 pb-24`}>
         <PlayerHeader player={player} teamName={team?.name ?? ''} />
         <ChartPanel shots={shots} label={player.name} filter={filter} onFilterChange={setFilter} />
         <NotesField key={player.id} playerId={player.id} initial={player.notes ?? ''} />
