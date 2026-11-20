@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/Layout.tsx';
 import PageHeader from './components/PageHeader.tsx';
+import PlayerDetail from './screens/PlayerDetail.tsx';
+import PlayersList from './screens/PlayersList.tsx';
 import MatchesAdmin from './screens/settings/MatchesAdmin.tsx';
 import PlayerForm from './screens/settings/PlayerForm.tsx';
 import PlayersAdmin from './screens/settings/PlayersAdmin.tsx';
@@ -16,7 +18,8 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Navigate to="/players" replace />} />
-        <Route path="players" element={<Placeholder title="Players" />} />
+        <Route path="players" element={<PlayersList />} />
+        <Route path="players/:playerId" element={<PlayerDetail />} />
         <Route path="teams" element={<Placeholder title="Teams" />} />
         <Route path="prep" element={<Placeholder title="Match Prep" />} />
         <Route path="settings" element={<SettingsHome />} />
