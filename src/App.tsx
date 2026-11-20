@@ -5,6 +5,7 @@ import TeamDetail from './screens/TeamDetail.tsx';
 import TeamsList from './screens/TeamsList.tsx';
 import PlayerDetail from './screens/PlayerDetail.tsx';
 import PlayersList from './screens/PlayersList.tsx';
+import DataAdmin from './screens/settings/DataAdmin.tsx';
 import MatchesAdmin from './screens/settings/MatchesAdmin.tsx';
 import PlayerForm from './screens/settings/PlayerForm.tsx';
 import PlayersAdmin from './screens/settings/PlayersAdmin.tsx';
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="settings/players/new" element={<PlayerForm />} />
         <Route path="settings/players/:playerId" element={<PlayerForm />} />
         <Route path="settings/matches" element={<MatchesAdmin />} />
+        <Route path="settings/data" element={<DataAdmin />} />
         <Route path="*" element={<Navigate to="/players" replace />} />
       </Route>
     </Routes>
