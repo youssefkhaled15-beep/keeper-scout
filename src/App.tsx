@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/Layout.tsx';
-import PageHeader from './components/PageHeader.tsx';
+import MatchPrep from './screens/MatchPrep.tsx';
+import TeamDetail from './screens/TeamDetail.tsx';
+import TeamsList from './screens/TeamsList.tsx';
 import PlayerDetail from './screens/PlayerDetail.tsx';
 import PlayersList from './screens/PlayersList.tsx';
 import MatchesAdmin from './screens/settings/MatchesAdmin.tsx';
@@ -9,10 +11,6 @@ import PlayersAdmin from './screens/settings/PlayersAdmin.tsx';
 import SettingsHome from './screens/settings/SettingsHome.tsx';
 import TeamsAdmin from './screens/settings/TeamsAdmin.tsx';
 
-function Placeholder({ title }: { title: string }) {
-  return <PageHeader title={title} />;
-}
-
 export default function App() {
   return (
     <Routes>
@@ -20,8 +18,9 @@ export default function App() {
         <Route index element={<Navigate to="/players" replace />} />
         <Route path="players" element={<PlayersList />} />
         <Route path="players/:playerId" element={<PlayerDetail />} />
-        <Route path="teams" element={<Placeholder title="Teams" />} />
-        <Route path="prep" element={<Placeholder title="Match Prep" />} />
+        <Route path="teams" element={<TeamsList />} />
+        <Route path="teams/:teamId" element={<TeamDetail />} />
+        <Route path="prep" element={<MatchPrep />} />
         <Route path="settings" element={<SettingsHome />} />
         <Route path="settings/teams" element={<TeamsAdmin />} />
         <Route path="settings/players" element={<PlayersAdmin />} />
