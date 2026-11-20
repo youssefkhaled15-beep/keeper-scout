@@ -65,7 +65,7 @@ These are changes from the brief, all approved by you in `spec.md`:
 
 ```ts
 export type Situation =
-  | 'Breakthrough' | '9m Left' | '9m Middle' | '9m Right'
+  | 'Breakthrough' | '6m' | '9m Left' | '9m Middle' | '9m Right'
   | '7m' | 'Left Wing' | 'Right Wing' | 'Pivot' | 'Fastbreak';
 export type Zone     = 'TL'|'TC'|'TR'|'ML'|'MC'|'MR'|'BL'|'BC'|'BR'; // keeper POV names
 export type Outcome  = 'Goal' | 'Saved';

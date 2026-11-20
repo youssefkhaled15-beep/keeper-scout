@@ -1,5 +1,6 @@
 export const SITUATIONS = [
   'Breakthrough',
+  '6m',
   '9m Left',
   '9m Middle',
   '9m Right',

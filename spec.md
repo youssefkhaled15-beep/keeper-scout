@@ -22,6 +22,7 @@
 | Q15 | **Important.** Request `navigator.storage.persist()`, plus a backup reminder banner (never backed up, or more than 7 days since the last backup). The browser can refuse persistence, so the export file is the real safety net. |
 | Q16 | Tailwind v4, React 18 pinned. |
 | Q17, Q18 | **No print format.** Match Prep is screen-only (no Print button, no print.css). See plan.md open question P2. |
+| Situations (2026-11-20, later) | **Added `6m`** (after Breakthrough). 10 situations in total. |
 | Q19 | Yes: Team Detail has the same situation chips. |
 | Q20–Q24 | Defaults OK. |
 
