@@ -10,4 +10,5 @@ Items that could not be verified from a Mac without a real phone, or that were d
 | 4 | HEIC photos on desktop browsers | Error message "This image format could not be read" | Upload a HEIC on Mac Chrome |
 | 5 | Photo EXIF rotation when drawn to canvas | Relies on browser default (`image-orientation: from-image`) | Upload a portrait phone photo; check it is upright |
 | 6 | Match filter on charts ("last match only") | Not built (not requested) | Ask if wanted |
-| 7 | GitHub Actions versions in deploy.yml | v4/v3 majors | First deploy run |
+| 7 | ~~GitHub Actions versions in deploy.yml~~ | Resolved: bumped to latest majors 2026-11-20 | — |
+| 8 | Merge: two different players with the same name in the same team are treated as one | Matched by team + name (case-insensitive) | Rename one before merging if this happens |

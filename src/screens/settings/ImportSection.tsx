@@ -1,17 +1,21 @@
 import { useRef, useState } from 'react';
 import ConfirmDialog from '../../components/ConfirmDialog.tsx';
-import { btnSecondary } from '../../components/ui.ts';
+import Modal from '../../components/Modal.tsx';
+import { btnDanger, btnPrimary, btnSecondary } from '../../components/ui.ts';
 import { parseBackup } from '../../lib/backup.ts';
+import { pickData } from '../../lib/dataOps.ts';
+import { mergeData } from '../../lib/merge.ts';
 import { useStore } from '../../store/useStore.ts';
 import { useToast } from '../../store/useToast.ts';
 import type { AppData } from '../../types.ts';
 
-/** Pick a backup JSON → validate → confirm → replace ALL data (never merges). */
+/** Pick a backup JSON → validate → choose Merge (add a friend's data) or Replace all. */
 export default function ImportSection() {
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceAll = useStore((s) => s.replaceAll);
   const show = useToast((s) => s.show);
   const [pending, setPending] = useState<AppData | null>(null);
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const onFile = async (file: File | undefined) => {
@@ -23,8 +27,24 @@ export default function ImportSection() {
     else setError(res.error);
   };
 
+  const merge = () => {
+    if (!pending) return;
+    const { data, summary } = mergeData(pickData(useStore.getState()), pending);
+    replaceAll(data);
+    setPending(null);
+    show({
+      message: `Merged: +${summary.shots} shots, +${summary.players} players, +${summary.teams} teams, +${summary.matches} matches${
+        summary.duplicateShots ? ` (${summary.duplicateShots} already here)` : ''
+      }`,
+    });
+  };
+
   return (
     <div className="space-y-2">
+      <p className="text-sm text-neutral-600">
+        Restore your own backup, or <strong>merge</strong> a backup file a friend sent you. Merging adds their teams,
+        players and shots next to yours, matching by name.
+      </p>
       <input
         ref={fileRef}
         type="file"
@@ -37,21 +57,38 @@ export default function ImportSection() {
         Import backup…
       </button>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+
+      <Modal open={pending !== null && !confirmReplace} onClose={() => setPending(null)} title="Import backup">
+        {pending && (
+          <div className="space-y-3">
+            <p className="text-neutral-700">
+              This file has {pending.teams.length} teams, {pending.players.length} players, {pending.matches.length}{' '}
+              matches and {pending.shots.length} shots.
+            </p>
+            <button type="button" className={`${btnPrimary} w-full`} onClick={merge}>
+              Merge into my data
+            </button>
+            <p className="text-xs text-neutral-500">
+              Your own notes, numbers and photos are kept. Theirs only fill gaps. Importing the same file twice adds nothing.
+            </p>
+            <button type="button" className={`${btnDanger} w-full`} onClick={() => setConfirmReplace(true)}>
+              Replace all my data
+            </button>
+          </div>
+        )}
+      </Modal>
       <ConfirmDialog
-        open={pending !== null}
+        open={pending !== null && confirmReplace}
         title="Replace all data?"
-        message={
-          pending
-            ? `This replaces ALL current data with the backup: ${pending.teams.length} teams, ${pending.players.length} players, ${pending.matches.length} matches, ${pending.shots.length} shots.`
-            : ''
-        }
+        message="This deletes ALL your current data and replaces it with the file. Use this to restore your own backup."
         confirmLabel="Replace"
         destructive
-        onCancel={() => setPending(null)}
+        onCancel={() => setConfirmReplace(false)}
         onConfirm={() => {
           if (pending) replaceAll(pending);
           setPending(null);
-          show({ message: 'Backup imported' });
+          setConfirmReplace(false);
+          show({ message: 'Backup restored' });
         }}
       />
     </div>

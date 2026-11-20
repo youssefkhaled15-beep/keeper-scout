@@ -71,7 +71,15 @@ All in **Settings → Backup & data**:
 
 - **Export backup** downloads `keeper-scout-backup-YYYY-MM-DD.json`. On phones that support it,
   **Share backup…** lets you save to Files, Drive or email.
-- **Import backup** checks the file and asks for confirmation. Importing **replaces all** current data; it never merges.
+- **Import backup** checks the file, then offers:
+  - **Merge into my data:** for a file a friend sent you. Their teams, players and matches are matched to yours
+    by name and their shots are added. Your own notes, numbers and photos win; theirs only fill gaps.
+    Importing the same file again adds nothing.
+  - **Replace all my data:** to restore your own backup (asks again before deleting).
+
+### Sharing with friends
+There is no live sync. To share, each person taps **Export backup** (or **Share backup…**) and sends the
+file, over WhatsApp for example. The other person imports it with **Merge into my data**.
 - **Clear all data** asks twice; the second step requires typing `DELETE`.
 - A yellow banner appears if you have shots and have never backed up, or your last backup is 7+ days old.
 - The app asks the browser to keep its data (`navigator.storage.persist()`). The result is shown on
