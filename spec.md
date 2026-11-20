@@ -1,6 +1,6 @@
 # Keeper Scout — Spec (Phase 1)
 
-> Status: **DRAFT — partially answered. Waiting on the remaining open questions.**
+> Status: **Answered (2026-11-20).** The answers table below overrides the original question text and the sections after it. plan.md is the source of truth for the final data model.
 
 ## Answers received (2026-11-20)
 
@@ -11,7 +11,19 @@
 | Data model change | **`Outcome = 'Goal' \| 'Saved'`**. Approved by you, and it overrides the "exact" model in the brief. The third counter becomes `( N ) saves`. |
 | Q13 | Up to about 10 photos in total. **The app downscales on upload** (longest side 800px, JPEG ~0.8), so you don't have to resize them yourself. |
 | Q14 | Your call → I decided: **GitHub Pages** (free, HTTPS, and you already use git). Vite `base: './'` keeps the build portable, so it also works if dropped onto Netlify or any other static HTTPS host. README will cover both. |
-| Remaining | Q4–Q12, Q15–Q24: waiting on your answers. Any you don't answer use the default. |
+| Q4 | OK: optional note before the outcome tap. Still 3 taps if skipped. |
+| Q5 | **BodySide dropped** from the model. |
+| Q6 | **Tap a shot to edit it** (situation, zone, outcome, note, match). |
+| Q7 | Swipe to delete, then an **Undo** toast (~5s). |
+| Q8 + situations | **No "Other".** Situations are replaced by the user's list: Breakthrough, 9m Left, 9m Middle, 9m Right, 7m, Left Wing, Right Wing, Pivot, Fastbreak. Any player can shoot from any situation. |
+| Q10 | **Shots have a match and a date.** Interpreted as a `Match` entity (name + date) that every shot links to. See plan.md open question P1. |
+| Q11 | **No team delete.** Teams can only be renamed. Players can still be deleted. |
+| Q12 | **Positions: LW, LB, CB, RB, RW, P, multi-select.** `position?: string` becomes `positions: Position[]`. |
+| Q15 | **Important.** Request `navigator.storage.persist()`, plus a backup reminder banner (never backed up, or more than 7 days since the last backup). The browser can refuse persistence, so the export file is the real safety net. |
+| Q16 | Tailwind v4, React 18 pinned. |
+| Q17, Q18 | **No print format.** Match Prep is screen-only (no Print button, no print.css). See plan.md open question P2. |
+| Q19 | Yes: Team Detail has the same situation chips. |
+| Q20–Q24 | Defaults OK. |
 
 > No plan.md, no code until these are answered.
 
