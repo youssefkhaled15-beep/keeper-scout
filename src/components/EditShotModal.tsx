@@ -48,7 +48,7 @@ function EditForm({ shot, onClose, onDelete }: { shot: Shot; onClose: () => void
       </div>
       <div>
         <span className={label}>Zone</span>
-        <ZonePicker value={zone} onPick={setZone} />
+        <ZonePicker selected={[zone]} onPick={setZone} />
       </div>
       <div>
         <span className={label}>Outcome</span>

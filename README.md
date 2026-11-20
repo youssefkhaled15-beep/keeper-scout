@@ -56,6 +56,7 @@ the next time you open the app while online.
    and an optional reference photo. Photos are shrunk to 800px automatically.
 3. **Players → pick a player → +:** the first time, pick or create the match you're watching
    (it stays active until you change it). Then tap **situation → zone → Goal/Saved**: 3 taps.
+   To log several shots at once, tick more than one zone. **Goal ×N / Saved ×N** logs one shot per zone.
    An optional note can be typed before tapping the outcome.
 4. Tap a shot in the log to **edit** it. Swipe left to **delete**; **Undo** appears for 5 seconds.
    With a mouse, use the trash icon.

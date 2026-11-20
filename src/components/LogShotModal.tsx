@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Situation, Zone } from '../types.ts';
+import { ZONES } from '../types.ts';
 import { formatShortDate } from '../lib/date.ts';
 import { ZONE_LABEL } from '../lib/zones.ts';
 import { useStore } from '../store/useStore.ts';
@@ -26,9 +27,12 @@ export default function LogShotModal({ playerId, open, onClose }: Props) {
   );
 }
 
-type Step = 'match' | 'situation' | 'zone' | 'outcome';
+type Step = 'match' | 'situation' | 'zones';
 
-/** situation → zone → outcome (3 taps). Outcome tap saves and closes. */
+/**
+ * situation → zone(s) → outcome. One zone = 3 taps. Several zones can be ticked;
+ * the outcome tap logs one shot per zone with that outcome, then closes.
+ */
 function Flow({ playerId, onClose }: { playerId: string; onClose: () => void }) {
   const match = useStore((s) => s.matches.find((m) => m.id === s.activeMatchId));
   const { setActiveMatch, addShot, deleteShot } = useStore.getState();
@@ -36,10 +40,12 @@ function Flow({ playerId, onClose }: { playerId: string; onClose: () => void }) 
   const [step, setStep] = useState<Step>(match ? 'situation' : 'match');
   const [returnTo, setReturnTo] = useState<Step>('situation');
   const [situation, setSituation] = useState<Situation>();
-  const [zone, setZone] = useState<Zone>();
+  const [zones, setZones] = useState<Zone[]>([]);
   const [note, setNote] = useState('');
 
-  const back: Partial<Record<Step, Step>> = { zone: 'situation', outcome: 'zone' };
+  const back: Partial<Record<Step, Step>> = { zones: 'situation' };
+  const toggleZone = (z: Zone) =>
+    setZones((cur) => (cur.includes(z) ? cur.filter((x) => x !== z) : ZONES.filter((x) => x === z || cur.includes(x))));
   const prev = step === 'match' ? (match ? returnTo : undefined) : back[step];
 
   return (
@@ -69,8 +75,7 @@ function Flow({ playerId, onClose }: { playerId: string; onClose: () => void }) 
         <span>
           {step === 'match' && 'Pick the match'}
           {step === 'situation' && '1 · Situation'}
-          {step === 'zone' && <>2 · Zone <span className="text-neutral-400">({situation})</span></>}
-          {step === 'outcome' && <>3 · Outcome <span className="text-neutral-400">({situation} · {zone && ZONE_LABEL[zone]})</span></>}
+          {step === 'zones' && <>2 · Zones, then outcome <span className="text-neutral-400">({situation})</span></>}
         </span>
       </div>
 
@@ -83,18 +88,24 @@ function Flow({ playerId, onClose }: { playerId: string; onClose: () => void }) 
           }}
         />
       )}
-      {step === 'situation' && <SituationGrid value={situation} onPick={(s) => { setSituation(s); setStep('zone'); }} />}
-      {step === 'zone' && <ZonePicker value={zone} onPick={(z) => { setZone(z); setStep('outcome'); }} />}
-      {step === 'outcome' && match && situation && zone && (
+      {step === 'situation' && <SituationGrid value={situation} onPick={(s) => { setSituation(s); setStep('zones'); }} />}
+      {step === 'zones' && match && situation && (
         <>
-          <input className={input} placeholder="Optional note (before tapping the outcome)" aria-label="Shot note" value={note} onChange={(e) => setNote(e.target.value)} />
+          <ZonePicker multi selected={zones} onPick={toggleZone} />
+          <p className="text-center text-sm text-neutral-500" aria-live="polite">
+            {zones.length === 0 ? 'Tap one or more zones' : `${zones.length} zone${zones.length > 1 ? 's' : ''} selected`}
+          </p>
+          <input className={input} placeholder="Optional note (applies to all)" aria-label="Shot note" value={note} onChange={(e) => setNote(e.target.value)} />
           <OutcomeButtons
+            count={zones.length}
             onPick={(outcome) => {
-              const shot = addShot({ playerId, matchId: match.id, situation, zone, outcome, notes: note.trim() || undefined });
+              const notes = note.trim() || undefined;
+              const ids = zones.map((zone) => addShot({ playerId, matchId: match.id, situation, zone, outcome, notes }).id);
+              const only = zones.length === 1 && zones[0] ? ZONE_LABEL[zones[0]] : `${zones.length} shots`;
               showToast({
-                message: `${outcome} · ${situation} · ${ZONE_LABEL[zone]}`,
+                message: `${outcome} · ${situation} · ${only}`,
                 actionLabel: 'Undo',
-                onAction: () => deleteShot(shot.id),
+                onAction: () => ids.forEach((id) => deleteShot(id)),
               });
               onClose();
             }}
