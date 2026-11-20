@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-goal: #ffd400;
+  --color-goal-edge: #c9a700;
+  --color-frame: #9ca3af;
+  --color-ink: #374151;
+}
+
+html,
+body {
+  background: #fafafa;
+  color: #111827;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
