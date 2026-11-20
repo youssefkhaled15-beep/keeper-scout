@@ -1,6 +1,18 @@
 # Keeper Scout — Spec (Phase 1)
 
-> Status: **DRAFT — waiting on answers to the open questions below.**
+> Status: **DRAFT — partially answered. Waiting on the remaining open questions.**
+
+## Answers received (2026-11-20)
+
+| Q | Answer |
+|---|--------|
+| Q1 | **Camera/shooter view (like BBC).** Zone codes stay keeper-POV, so the keeper's left is drawn on the **screen's right**: TL appears top-right, TR top-left. The Log Shot zone picker uses the same orientation, and a small "Camera view" caption sits under the chart. |
+| Q2, Q3 | **No longer apply.** "Missed" is removed as an outcome (see the data model change below). Nothing is drawn outside the frame. |
+| Data model change | **`Outcome = 'Goal' \| 'Saved'`**. Approved by you, and it overrides the "exact" model in the brief. The third counter becomes `( N ) saves`. |
+| Q13 | Up to about 10 photos in total. **The app downscales on upload** (longest side 800px, JPEG ~0.8), so you don't have to resize them yourself. |
+| Q14 | Your call → I decided: **GitHub Pages** (free, HTTPS, and you already use git). Vite `base: './'` keeps the build portable, so it also works if dropped onto Netlify or any other static HTTPS host. README will cover both. |
+| Remaining | Q4–Q12, Q15–Q24: waiting on your answers. Any you don't answer use the default. |
+
 > No plan.md, no code until these are answered.
 
 ## Reasoning behind this spec (read first)
@@ -213,7 +225,7 @@ habits readable in seconds on match day.
 ```ts
 type Situation = 'Fastbreak' | 'Wing' | '6m' | '9m' | 'Penalty' | '1v1' | 'Other';
 type Zone      = 'TL'|'TC'|'TR'|'ML'|'MC'|'MR'|'BL'|'BC'|'BR'; // keeper POV
-type Outcome   = 'Goal' | 'Saved' | 'Missed';
+type Outcome   = 'Goal' | 'Saved';           // CHANGED: 'Missed' dropped (user, 2026-11-20)
 type BodySide  = 'Strong' | 'Weak' | null;
 
 interface Team   { id: string; name: string; createdAt: number; }
@@ -262,7 +274,7 @@ Navigation: a bottom tab bar with **Players / Teams / Match Prep**, and a
 ### 5.3 Log Shot modal
 - Step 1: pick a situation (7 buttons).
 - Step 2: pick a zone on a 3×3 grid drawn as a goal, oriented per Q1.
-- Step 3: pick an outcome (Goal / Saved / Missed). This saves and closes.
+- Step 3: pick an outcome (Goal / Saved). This saves and closes.
 - Optional bodySide and note are handled per Q4.
 - Back button between steps. Closing the modal discards the shot.
 - All buttons are at least 44×44px.
@@ -305,7 +317,7 @@ Navigation: a bottom tab bar with **Players / Teams / Match Prep**, and a
 - **Inner grid:** faint 3×3 lines (very light stroke) for orientation only.
 - **Dots:** one per shot. Positions come from a pure function
   `shotPosition(shot) → {x, y}`:
-  - The zone (and outcome, for misses) picks a target rectangle.
+  - The zone picks a target rectangle, mirrored for camera view (Q1).
   - Jitter inside that rectangle comes from a **seeded PRNG keyed on
     `shot.id`**: a string hash seeds a small PRNG such as mulberry32.
   - The same shot always lands in the same spot, across re-renders,
@@ -313,20 +325,19 @@ Navigation: a bottom tab bar with **Players / Teams / Match Prep**, and a
   - **No `Math.random()`** anywhere in render code.
 - **Goal:** filled yellow `#FFD400`.
 - **Saved:** no fill, dark gray outline, inside its zone.
-- **Missed:** no fill, dark gray outline, **outside the frame** per Q2/Q3.
-- Draw order: saves/misses first, goals on top (as in the BBC image).
+- Draw order: saves first, goals on top (as in the BBC image).
   **TBC:** this is my reading of the reference image, so tell me if you
   prefer the reverse.
 - **Counters** below the chart as three pills: `( N ) shots`,
-  `( N ) goals` (yellow pill), `( N ) saves/misses` (outlined pill).
+  `( N ) goals` (yellow pill), `( N ) saves` (outlined pill).
 - **No** axes, legend, or extra gridlines. The only extra text is the
-  "Keeper's view" caption from Q1, if you approve it.
+  "Camera view" caption from Q1, if you approve it.
 - Must render correctly with **0 shots** (empty frame, counters show 0),
   **1 shot**, and **200 shots**.
 - **Mini-chart** (Match Prep) uses the same component at a smaller size
   with smaller dots.
 - Accessibility: the SVG has `role="img"` and an `aria-label` summary, for
-  example "Khaled Walid: 24 shots, 15 goals, 9 saves or misses".
+  example "Khaled Walid: 24 shots, 15 goals, 9 saves".
 
 ## 7. Non-functional requirements
 
