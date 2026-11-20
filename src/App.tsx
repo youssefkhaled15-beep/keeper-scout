@@ -1,6 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/Layout.tsx';
 import PageHeader from './components/PageHeader.tsx';
+import MatchesAdmin from './screens/settings/MatchesAdmin.tsx';
+import PlayerForm from './screens/settings/PlayerForm.tsx';
+import PlayersAdmin from './screens/settings/PlayersAdmin.tsx';
+import SettingsHome from './screens/settings/SettingsHome.tsx';
+import TeamsAdmin from './screens/settings/TeamsAdmin.tsx';
 
 function Placeholder({ title }: { title: string }) {
   return <PageHeader title={title} />;
@@ -14,7 +19,12 @@ export default function App() {
         <Route path="players" element={<Placeholder title="Players" />} />
         <Route path="teams" element={<Placeholder title="Teams" />} />
         <Route path="prep" element={<Placeholder title="Match Prep" />} />
-        <Route path="settings" element={<Placeholder title="Settings & data" />} />
+        <Route path="settings" element={<SettingsHome />} />
+        <Route path="settings/teams" element={<TeamsAdmin />} />
+        <Route path="settings/players" element={<PlayersAdmin />} />
+        <Route path="settings/players/new" element={<PlayerForm />} />
+        <Route path="settings/players/:playerId" element={<PlayerForm />} />
+        <Route path="settings/matches" element={<MatchesAdmin />} />
         <Route path="*" element={<Navigate to="/players" replace />} />
       </Route>
     </Routes>
