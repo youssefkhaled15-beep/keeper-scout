@@ -1,6 +1,11 @@
-export const SITUATIONS = [
-  'Breakthrough',
-  '6m',
+/** Built-in situations. The live list is AppData.situations (editable in Settings). */
+export const DEFAULT_SITUATIONS: readonly string[] = [
+  'Breakthrough Left',
+  'Breakthrough Middle',
+  'Breakthrough Right',
+  '6m Left',
+  '6m Middle',
+  '6m Right',
   '9m Left',
   '9m Middle',
   '9m Right',
@@ -9,8 +14,9 @@ export const SITUATIONS = [
   'Right Wing',
   'Pivot',
   'Fastbreak',
-] as const;
-export type Situation = (typeof SITUATIONS)[number];
+];
+/** A situation name from AppData.situations. */
+export type Situation = string;
 
 /** Zone codes are named from the KEEPER's point of view. */
 export const ZONES = ['TL', 'TC', 'TR', 'ML', 'MC', 'MR', 'BL', 'BC', 'BR'] as const;
@@ -37,7 +43,7 @@ export interface Player {
   photoDataUrl?: string;
   notes?: string;
   /** Free-text note per situation, written on Match Prep. Missing key = no note. */
-  situationNotes?: Partial<Record<Situation, string>>;
+  situationNotes?: Record<Situation, string>;
   createdAt: number;
 }
 
@@ -62,6 +68,8 @@ export interface Shot {
 
 /** Everything that is persisted, exported and imported. */
 export interface AppData {
+  /** Ordered situation list (built-ins + user-added). */
+  situations: Situation[];
   teams: Team[];
   players: Player[];
   matches: Match[];
@@ -70,9 +78,11 @@ export interface AppData {
   lastBackupAt: number | null;
 }
 
-export const SCHEMA_VERSION = 1;
+/** v2: situations became an editable list; Breakthrough/6m split into Left/Middle/Right. */
+export const SCHEMA_VERSION = 2;
 
 export const EMPTY_DATA: AppData = {
+  situations: [...DEFAULT_SITUATIONS],
   teams: [],
   players: [],
   matches: [],

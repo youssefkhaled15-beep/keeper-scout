@@ -9,11 +9,13 @@ export default function SettingsHome() {
   const players = useStore((s) => s.players.length);
   const matches = useStore((s) => s.matches.length);
   const shots = useStore((s) => s.shots.length);
+  const situations = useStore((s) => s.situations.length);
 
   const rows = [
     { to: '/settings/teams', title: 'Teams', sub: `${teams} teams` },
     { to: '/settings/players', title: 'Players', sub: `${players} players · photos` },
     { to: '/settings/matches', title: 'Matches', sub: `${matches} matches` },
+    { to: '/settings/situations', title: 'Situations', sub: `${situations} situations · add, rename, reorder` },
     { to: '/settings/data', title: 'Backup & data', sub: `${shots} shots · export, import, clear` },
   ];
 

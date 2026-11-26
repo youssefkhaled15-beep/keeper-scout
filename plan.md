@@ -64,9 +64,10 @@ These are changes from the brief, all approved by you in `spec.md`:
 - `Match` is added (P1).
 
 ```ts
-export type Situation =
-  | 'Breakthrough' | '6m' | '9m Left' | '9m Middle' | '9m Right'
-  | '7m' | 'Left Wing' | 'Right Wing' | 'Pivot' | 'Fastbreak';
+// v2 (2026-11-27): situations are user-editable data, not a fixed union.
+export type Situation = string; // must be in AppData.situations
+export const DEFAULT_SITUATIONS = ['Breakthrough Left','Breakthrough Middle','Breakthrough Right',
+  '6m Left','6m Middle','6m Right','9m Left','9m Middle','9m Right','7m','Left Wing','Right Wing','Pivot','Fastbreak'];
 export type Zone     = 'TL'|'TC'|'TR'|'ML'|'MC'|'MR'|'BL'|'BC'|'BR'; // keeper POV names
 export type Outcome  = 'Goal' | 'Saved';
 export type Position = 'LW' | 'LB' | 'CB' | 'RB' | 'RW' | 'P';

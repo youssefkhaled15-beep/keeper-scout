@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { AppData } from '../types.ts';
-import { EMPTY_DATA } from '../types.ts';
+import { DEFAULT_SITUATIONS, EMPTY_DATA } from '../types.ts';
 import { backupFilename, buildBackup, parseBackup } from './backup.ts';
 
 const data: AppData = {
+  situations: [...DEFAULT_SITUATIONS],
   teams: [{ id: 't1', name: 'Zamalek', createdAt: 1 }],
   players: [
     { id: 'p1', teamId: 't1', name: 'Khaled Walid', number: 9, positions: ['LB', 'CB'], notes: 'likes TL', photoDataUrl: 'data:image/jpeg;base64,AAAA', createdAt: 2 },

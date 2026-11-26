@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { Player, Shot, Situation } from '../types.ts';
-import { SITUATIONS } from '../types.ts';
+import { useStore } from '../store/useStore.ts';
 import { situationOutcomes } from '../lib/stats.ts';
 import SituationNoteInput from './SituationNoteInput.tsx';
 
 /** Goals / saves per situation with a free-text note per row (Match Prep). */
 export default function SituationTable({ player, shots }: { player: Player; shots: readonly Shot[] }) {
+  const situations = useStore((s) => s.situations);
   const [added, setAdded] = useState<Situation[]>([]);
   const include = useMemo(
-    () => new Set<Situation>([...(Object.keys(player.situationNotes ?? {}) as Situation[]), ...added]),
+    () => new Set<Situation>([...Object.keys(player.situationNotes ?? {}), ...added]),
     [player.situationNotes, added],
   );
-  const rows = situationOutcomes(shots, include);
+  const rows = situationOutcomes(situations, shots, include);
   const shown = new Set(rows.map((r) => r.situation));
-  const remaining = SITUATIONS.filter((s) => !shown.has(s));
+  const remaining = situations.filter((s) => !shown.has(s));
 
   return (
     <div className="space-y-2">
@@ -50,7 +51,7 @@ export default function SituationTable({ player, shots }: { player: Player; shot
           aria-label="Add a note for another situation"
           value=""
           onChange={(e) => {
-            const s = SITUATIONS.find((x) => x === e.target.value);
+            const s = situations.find((x) => x === e.target.value);
             if (s) setAdded((a) => [...a, s]);
           }}
           className="min-h-11 rounded-lg border border-dashed border-neutral-300 bg-white px-2 text-sm text-neutral-600"

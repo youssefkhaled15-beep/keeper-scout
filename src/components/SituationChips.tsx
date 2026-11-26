@@ -1,5 +1,5 @@
 import type { Shot } from '../types.ts';
-import { SITUATIONS } from '../types.ts';
+import { useStore } from '../store/useStore.ts';
 import type { SituationFilter } from '../lib/stats.ts';
 
 interface Props {
@@ -9,12 +9,12 @@ interface Props {
   shots: readonly Shot[];
 }
 
-const OPTIONS: readonly SituationFilter[] = ['All', ...SITUATIONS];
-
 export default function SituationChips({ value, onChange, shots }: Props) {
+  const situations = useStore((s) => s.situations);
+  const options: readonly SituationFilter[] = ['All', ...situations];
   return (
     <div role="radiogroup" aria-label="Filter by situation" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-      {OPTIONS.map((opt) => {
+      {options.map((opt) => {
         const n = opt === 'All' ? shots.length : shots.filter((s) => s.situation === opt).length;
         const active = opt === value;
         return (

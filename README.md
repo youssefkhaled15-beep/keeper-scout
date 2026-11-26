@@ -61,6 +61,8 @@ the next time you open the app while online.
 4. Tap a shot in the log to **edit** it. Swipe left to **delete**; **Undo** appears for 5 seconds.
    With a mouse, use the trash icon.
 5. **Teams:** combined chart of a whole team. **Match Prep:** one card per player of the opponent.
+6. **Settings → Situations:** add your own situations, rename them (every shot and note is updated),
+   reorder them with the arrows, or delete ones that no shot or note uses.
 
 The chart is drawn from the **camera's side** (like TV). Zone names are from the **keeper's** point of view,
 so "Top-Left" appears top-**right** on screen.

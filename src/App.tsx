@@ -9,6 +9,7 @@ import DataAdmin from './screens/settings/DataAdmin.tsx';
 import MatchesAdmin from './screens/settings/MatchesAdmin.tsx';
 import PlayerForm from './screens/settings/PlayerForm.tsx';
 import PlayersAdmin from './screens/settings/PlayersAdmin.tsx';
+import SituationsAdmin from './screens/settings/SituationsAdmin.tsx';
 import SettingsHome from './screens/settings/SettingsHome.tsx';
 import TeamsAdmin from './screens/settings/TeamsAdmin.tsx';
 
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="settings/players/new" element={<PlayerForm />} />
         <Route path="settings/players/:playerId" element={<PlayerForm />} />
         <Route path="settings/matches" element={<MatchesAdmin />} />
+        <Route path="settings/situations" element={<SituationsAdmin />} />
         <Route path="settings/data" element={<DataAdmin />} />
         <Route path="*" element={<Navigate to="/players" replace />} />
       </Route>

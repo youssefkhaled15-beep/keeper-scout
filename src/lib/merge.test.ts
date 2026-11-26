@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import type { AppData, Shot } from '../types.ts';
+import { DEFAULT_SITUATIONS } from '../types.ts';
 import { mergeData } from './merge.ts';
 import { validateBackup, buildBackup } from './backup.ts';
 
 const shot = (id: string, playerId: string, matchId: string): Shot =>
-  ({ id, playerId, matchId, situation: '6m', zone: 'TL', outcome: 'Goal', createdAt: 1 });
+  ({ id, playerId, matchId, situation: '6m Middle', zone: 'TL', outcome: 'Goal', createdAt: 1 });
 
 const mine: AppData = {
+  situations: [...DEFAULT_SITUATIONS],
   teams: [{ id: 'tA', name: 'Zamalek', createdAt: 1 }],
   players: [{ id: 'pA', teamId: 'tA', name: 'Khaled Walid', positions: ['LB'], notes: 'my note', createdAt: 1 }],
   matches: [{ id: 'mA', name: 'Ahly vs Zamalek', date: '2026-10-12', createdAt: 1 }],
@@ -17,9 +19,10 @@ const mine: AppData = {
 
 // Friend created the same team/player/match independently (different ids), plus new ones.
 const friend: AppData = {
+  situations: [...DEFAULT_SITUATIONS, 'Penalty throw'],
   teams: [{ id: 'tF', name: ' zamalek ', createdAt: 2 }, { id: 'tG', name: 'Smouha', createdAt: 2 }],
   players: [
-    { id: 'pF', teamId: 'tF', name: 'khaled walid', number: 9, positions: ['CB'], notes: 'friend note', situationNotes: { '6m': 'low' }, createdAt: 2 },
+    { id: 'pF', teamId: 'tF', name: 'khaled walid', number: 9, positions: ['CB'], notes: 'friend note', situationNotes: { '6m Middle': 'low', 'Penalty throw': 'waits' }, createdAt: 2 },
     { id: 'pG', teamId: 'tG', name: 'Castelo', positions: ['RW'], createdAt: 2 },
   ],
   matches: [{ id: 'mF', name: 'Ahly vs Zamalek', date: '2026-10-12', createdAt: 2 }, { id: 'mG', name: 'Smouha vs X', date: '2026-11-01', createdAt: 2 }],
@@ -48,7 +51,11 @@ describe('mergeData', () => {
 
   test('my fields win; missing ones are filled; positions are combined', () => {
     const p = data.players.find((x) => x.id === 'pA');
-    expect(p).toMatchObject({ notes: 'my note', number: 9, positions: ['LB', 'CB'], situationNotes: { '6m': 'low' } });
+    expect(p).toMatchObject({ notes: 'my note', number: 9, positions: ['LB', 'CB'], situationNotes: { '6m Middle': 'low', 'Penalty throw': 'waits' } });
+  });
+
+  test('situation lists are combined (mine first, then their extra ones)', () => {
+    expect(data.situations).toEqual([...DEFAULT_SITUATIONS, 'Penalty throw']);
   });
 
   test('keeps my active match and last backup', () => {

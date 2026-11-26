@@ -1,5 +1,4 @@
 import type { Shot, Situation } from '../types.ts';
-import { SITUATIONS } from '../types.ts';
 
 export type SituationFilter = Situation | 'All';
 
@@ -24,9 +23,13 @@ export interface SituationRow {
   saves: number;
 }
 
-/** Goals/saves per situation, canonical order, for every situation in `include` or with shots. */
-export function situationOutcomes(shots: readonly Shot[], include: ReadonlySet<Situation> = new Set()): SituationRow[] {
-  return SITUATIONS.map((situation) => {
+/** Goals/saves per situation, in list order, for every situation in `include` or with shots. */
+export function situationOutcomes(
+  situations: readonly Situation[],
+  shots: readonly Shot[],
+  include: ReadonlySet<Situation> = new Set(),
+): SituationRow[] {
+  return situations.map((situation) => {
     const c = countShots(shots.filter((s) => s.situation === situation));
     return { situation, goals: c.goals, saves: c.saves };
   }).filter((r) => r.goals + r.saves > 0 || include.has(r.situation));

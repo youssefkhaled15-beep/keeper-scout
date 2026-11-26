@@ -1,6 +1,7 @@
 import type { AppData, Match, Player, Shot, Team } from '../types.ts';
-import { OUTCOMES, POSITIONS, SCHEMA_VERSION, SITUATIONS, ZONES } from '../types.ts';
+import { OUTCOMES, POSITIONS, SCHEMA_VERSION, ZONES } from '../types.ts';
 import { toISODate } from './date.ts';
+import { migrateV1toV2 } from './migrate.ts';
 
 export const BACKUP_APP = 'keeper-scout';
 
@@ -44,7 +45,7 @@ function isPlayer(v: unknown): v is Player {
     optStr(v.notes) &&
     (v.situationNotes === undefined ||
       (isRec(v.situationNotes) &&
-        Object.entries(v.situationNotes).every(([k, n]) => oneOf(SITUATIONS, k) && isStr(n))))
+        Object.entries(v.situationNotes).every(([k, n]) => k !== '' && isStr(n))))
   );
 }
 function isMatch(v: unknown): v is Match {
@@ -53,7 +54,7 @@ function isMatch(v: unknown): v is Match {
 function isShot(v: unknown): v is Shot {
   return (
     isRec(v) && isStr(v.id) && isStr(v.playerId) && isStr(v.matchId) && isNum(v.createdAt) &&
-    oneOf(SITUATIONS, v.situation) && oneOf(ZONES, v.zone) && oneOf(OUTCOMES, v.outcome) && optStr(v.notes)
+    isStr(v.situation) && v.situation !== '' && oneOf(ZONES, v.zone) && oneOf(OUTCOMES, v.outcome) && optStr(v.notes)
   );
 }
 
@@ -67,7 +68,8 @@ function checkList<T>(v: unknown, guard: (x: unknown) => x is T, name: string): 
 export function validateBackup(json: unknown): ValidateResult {
   const fail = (error: string): ValidateResult => ({ ok: false, error });
   if (!isRec(json) || json.app !== BACKUP_APP) return fail('This is not a Keeper Scout backup file.');
-  if (json.version !== SCHEMA_VERSION) return fail(`Unsupported backup version: ${String(json.version)}.`);
+  const version = json.version;
+  if (version !== 1 && version !== SCHEMA_VERSION) return fail(`Unsupported backup version: ${String(version)}.`);
   const d = json.data;
   if (!isRec(d)) return fail('Backup has no data.');
 
@@ -89,8 +91,20 @@ export function validateBackup(json: unknown): ValidateResult {
   if (shots.some((s) => !playerIds.has(s.playerId))) return fail('A shot belongs to a missing player.');
   if (shots.some((s) => !matchIds.has(s.matchId))) return fail('A shot belongs to a missing match.');
   const activeMatchId = isStr(d.activeMatchId) && matchIds.has(d.activeMatchId) ? d.activeMatchId : null;
+  const base = { teams, players, matches, shots, activeMatchId, lastBackupAt: d.lastBackupAt };
 
-  return { ok: true, data: { teams, players, matches, shots, activeMatchId, lastBackupAt: d.lastBackupAt } };
+  // v1 files (before editable situations) are converted: Breakthrough/6m → "… Middle".
+  if (version === 1) return { ok: true, data: migrateV1toV2(base) };
+
+  const situations = d.situations;
+  if (!Array.isArray(situations) || situations.length === 0 || !situations.every((s) => isStr(s) && s.trim() !== ''))
+    return fail('Situation list is missing or invalid.');
+  const known = new Set(situations as string[]);
+  if (known.size !== situations.length) return fail('Situation list has duplicates.');
+  if (shots.some((s) => !known.has(s.situation))) return fail('A shot uses a situation that is not in the list.');
+  if (players.some((p) => Object.keys(p.situationNotes ?? {}).some((k) => !known.has(k))))
+    return fail('A note uses a situation that is not in the list.');
+  return { ok: true, data: { ...base, situations: situations as string[] } };
 }
 
 /** Parse file text; never throws. */

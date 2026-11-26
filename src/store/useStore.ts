@@ -3,7 +3,18 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AppData, Match, Player, Shot, Situation, Team } from '../types.ts';
 import { EMPTY_DATA, SCHEMA_VERSION } from '../types.ts';
 import { newId } from '../lib/ids.ts';
-import { pickData, removeMatchIfEmpty, removePlayerCascade, restoreShot, withSituationNote } from '../lib/dataOps.ts';
+import {
+  addSituation,
+  moveSituation,
+  pickData,
+  removeMatchIfEmpty,
+  removePlayerCascade,
+  removeSituationIfUnused,
+  renameSituation,
+  restoreShot,
+  withSituationNote,
+} from '../lib/dataOps.ts';
+import { migrateV1toV2 } from '../lib/migrate.ts';
 import { safeLocalStorage } from '../lib/persistStorage.ts';
 
 export const STORAGE_KEY = 'keeper-scout';
@@ -31,6 +42,11 @@ interface Actions {
   /** Returns the removed shot so it can be restored (undo). */
   deleteShot: (id: string) => Shot | undefined;
   restoreShot: (shot: Shot) => void;
+  /** Situation list actions return an error message, or null on success. */
+  addSituation: (name: string) => string | null;
+  renameSituation: (from: string, to: string) => string | null;
+  deleteSituation: (name: string) => string | null;
+  moveSituation: (name: string, dir: -1 | 1) => void;
   markBackedUp: (ts: number) => void;
   replaceAll: (data: AppData) => void;
   clearAll: () => void;
@@ -40,7 +56,13 @@ export type StoreState = AppData & Actions;
 
 export const useStore = create<StoreState>()(
   persist(
-    (set, get) => ({
+    (set, get) => {
+      const apply = (res: AppData | string): string | null => {
+        if (typeof res === 'string') return res;
+        set(res);
+        return null;
+      };
+      return {
       ...EMPTY_DATA,
 
       addTeam: (name) => {
@@ -91,17 +113,25 @@ export const useStore = create<StoreState>()(
       },
       restoreShot: (shot) => set((s) => restoreShot(pickData(s), shot)),
 
+      addSituation: (name) => apply(addSituation(pickData(get()), name)),
+      renameSituation: (from, to) => apply(renameSituation(pickData(get()), from, to)),
+      deleteSituation: (name) => apply(removeSituationIfUnused(pickData(get()), name)),
+      moveSituation: (name, dir) => set(moveSituation(pickData(get()), name, dir)),
+
       markBackedUp: (ts) => set({ lastBackupAt: ts }),
       replaceAll: (data) => set(pickData(data)),
       clearAll: () => set({ ...EMPTY_DATA }),
-    }),
+      };
+    },
     {
       name: STORAGE_KEY,
       version: SCHEMA_VERSION,
       storage: createJSONStorage(() => safeLocalStorage),
       partialize: (s): AppData => pickData(s),
-      // Only schema v1 exists so far; future versions add steps here.
-      migrate: (persisted) => persisted as AppData,
+      migrate: (persisted, version) => {
+        const data = persisted as AppData;
+        return version < 2 ? migrateV1toV2(data) : data;
+      },
     },
   ),
 );

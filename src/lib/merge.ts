@@ -89,7 +89,16 @@ export function mergeData(mine: AppData, theirs: AppData): { data: AppData; summ
   }
 
   return {
-    data: { teams, players, matches, shots, activeMatchId: mine.activeMatchId, lastBackupAt: mine.lastBackupAt },
+    data: {
+      // Union of situation lists: mine first (my order), then any of theirs I don't have.
+      situations: [...mine.situations, ...theirs.situations.filter((s) => !mine.situations.includes(s))],
+      teams,
+      players,
+      matches,
+      shots,
+      activeMatchId: mine.activeMatchId,
+      lastBackupAt: mine.lastBackupAt,
+    },
     summary,
   };
 }
